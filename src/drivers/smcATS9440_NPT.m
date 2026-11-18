@@ -39,7 +39,7 @@ global smdata;
 maxbuf=64;
 extrabuf=16;%40;
 extracap=4;
-debug = false;
+debug = 0;
 
 if debug 
     disp(ico);
