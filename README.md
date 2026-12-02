@@ -125,6 +125,7 @@ Supported hardware includes:
 - **Signal generators**: TSG4106A, N5183A, RSSMb100a
 - **Oscilloscopes**: TDS5104, LeCroy
 - **DACs / ADCs**: Yokogawa, DecaDAC, NI DAQ cards
+- **Digitizers**: AlazarTech ATS660 and ATS9440 (`smcATS660*`, `smcATS9440*`); NPT acquisition uses `smcATS9440_NPT`, see [ATS9440 NPT Acquisition Timeouts](#ats9440-npt-acquisition-timeouts)
 - **Magnet controllers**: AMI420, AMI430, IPS12010 (serial and GPIB variants), CS410V, Mercury 3-axis
 - **RF sources and mixers**: various custom configurations
 - **Multiplexers / custom lab hardware**: Keithley 7001, and others
@@ -194,6 +195,36 @@ If a buffered scan mysteriously refuses to wait for its trigger, or a plain scan
 > **Note the IPS divergence.** The two IPS drivers behave oppositely. A scan written against `smcIPS12010GPIB` will sit at hold forever if pointed at an instrument registered with `smcIPS12010`-style triggering, and one written against `smcIPS12010` will start ramping the moment `smset` is called, ignoring your `trigfn`. Check which driver is in your `smdata` before reusing a scan.
 
 An unlisted driver almost certainly gives you the don't-block behavior, since that costs it nothing. What you cannot assume is the arm/trigger half: if you need the ramp to wait for a trigger, check that the driver actually implements op 3 before building a scan around it. `smcCS410V` and `smcDecaDAC2` take `abs(rate)` and are well behaved; several drivers return `abs(val-curr)/rate` rather than `/abs(rate)`, so they report a negative ramp time on a negative rate — harmless, because `smset` discards the ramp time for exactly those channels.
+
+---
+
+## ATS9440 NPT Acquisition Timeouts
+
+`smcATS9440_NPT` runs the AlazarTech ATS9440 in no-pre-trigger (NPT) AutoDMA mode and is configured through `fConfSeq2_NPT`. Each AWG readout marker triggers one short record, and a DMA buffer is complete only after it has received all of its records. Two waits guard the acquisition, and they fail in different ways:
+
+| Field in `smdata.inst(i).data` | Applied by | If unset | What it bounds |
+| --- | --- | --- | --- |
+| `trigTimeout` [s] | configure (op 5), through `AlazarSetTriggerTimeOut` | 60 s | How long the card waits for each trigger before it **triggers itself and stores a junk record**, with no error. `0` turns this off. ATS9440 range: 10 µs steps, at most 3600 s. |
+| `shotPeriod` [s] | arm (op 4) | legacy estimate | Sets `bufferTimeOut` [ms] to 2 × records per buffer × `shotPeriod` + 10 s: how long MATLAB waits for one buffer before the scan stops with `ApiWaitTimeout`. |
+
+Set both with `smasetNptTimeouts` before calling `fConfSeq2_NPT`, which configures the card immediately; `smrun` configures it again through `scan.configfn`, so a call made before `smrun` also takes effect. Clear them in the cleanup:
+
+```matlab
+shotS = (prepareUs + operationUs + readoutUs)*1e-6;    % one shot [s], see below
+timing = smasetNptTimeouts(daqInst, shotS);            % trigTimeout = 10 s + 2*shotS
+% timing = smasetNptTimeouts(daqInst, shotS, "off");   % trigTimeout = 0
+...
+smaclearNptTimeouts(daqInst);                          % back to the legacy behavior
+```
+
+- **`shotPeriod` is one shot**: the longest AWG time from one readout trigger to the next, including the `pg.nrep` repeats inside that shot. Do not multiply it by `nloop`; the driver multiplies by the number of records. With several scan points, use the longest shot.
+- **Do not set `trigTimeout` just above the shot.** The card starts counting when it is armed, before the mask and the pulse-line start, so the first wait is that start delay plus one shot. A value that is too short fills the buffer with self-triggered records and raises no error, which is why the helper adds 10 s. A longer value costs nothing in a healthy run.
+- **`"off"` is the most robust setting once the trigger chain works**: no self-triggered record can enter the data, and a missing trigger stops the scan with a buffer timeout that prints its bound. AlazarTech recommends a zero timeout once the trigger settings are stable.
+- **The fields persist** in `smdata`, like `data.mask`, and are saved with the rack. A later scan that does not set them inherits them; clear them with `smaclearNptTimeouts`.
+- With neither field set, the driver behaves as it did before these fields existed: a fixed 10 s trigger timeout and the legacy buffer estimate.
+- `smasetNptTimeouts` uses an `arguments` block and needs MATLAB R2019b or newer.
+
+Vendor sources: [AlazarSetTriggerTimeOut](https://docs.alazartech.com/ats-sdk-user-guide/latest/reference/AlazarSetTriggerTimeOut.html), [AlazarWaitAsyncBufferComplete](https://docs.alazartech.com/ats-sdk-user-guide/latest/reference/AlazarWaitAsyncBufferComplete.html), and the [ATS9440 datasheet v1.4P](https://www.alazartech.com/en/download/product/17200/307/ats9440-datasheet-and-specifications/1-4p/) (trigger timeout limits and NPT buffer completion). On the lab PC, local copies with page references are in `docs/references/`, which git does not track.
 
 ---
 
