@@ -1,8 +1,701 @@
 {
-  "timestamp": "2026-09-10T06:00:09",
-  "total": 128,
-  "passed": 128,
-  "failed": 0,
+  "timestamp": "2026-12-02T17:48:46",
+  "matlabRelease": "2024b",
+  "total": 141,
+  "passed": 140,
+  "failed": 1,
   "skipped": 0,
-  "failures": []
+  "durationSeconds": 23.769418100000003,
+  "filesFound": 10,
+  "filesRun": 10,
+  "filesNotRun": [],
+  "otherTestClasses": [],
+  "files": [
+    {
+      "file": "tSmFitwrap.m",
+      "ran": true,
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 0.7800031,
+      "tests": [
+        {
+          "name": "tSmFitwrap/conRecoversLineParameters",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/conRespectsUpperBound",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/conNofitReturnsScalarChisq",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/conNofitHandlesColumnModelOutput",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/maskHoldsParameterFixed",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/covIsFullSizeWithMaskedParameter",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/varianceWeightingDownweightsOutlier",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/orientationDoesNotChangeResult",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/columnModelOutputWithRowData",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/mismatchedLengthsError",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/recoversLineParameters",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/recoversGaussianParameters",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/sharesParameterAcrossDatasets",
+          "status": "passed"
+        },
+        {
+          "name": "tSmFitwrap/chisqIsScalarAndNearZeroForExactFit",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmNptTimeouts.m",
+      "ran": true,
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 0.3608763,
+      "tests": [
+        {
+          "name": "tSmNptTimeouts/autoModeShortShot",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/autoModeLongShot",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/autoModeAtCardLimit",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/offModeDisablesAutoTrigger",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/acceptsNameAndTextForms",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/storesIntegerInputAsDouble",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/leavesOtherFieldsAndInstruments",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/rejectsBadShotPeriod",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/rejectsUnknownMode",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/rejectsShotBeyondCardLimit",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/rejectsUnknownInstrument",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/clearEmptiesBothFields",
+          "status": "passed"
+        },
+        {
+          "name": "tSmNptTimeouts/clearRejectsUnknownInstrument",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmchanlookup.m",
+      "ran": true,
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 2.3134651,
+      "tests": [
+        {
+          "name": "tSmchanlookup/numericScalarPassthrough",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/numericRowBecomesColumn",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/numericColumnUnchanged",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/charSingleName",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/charAnotherName",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/cellArrayLookup",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/cellSingleElement",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/unknownNameThrowsError",
+          "status": "passed"
+        },
+        {
+          "name": "tSmchanlookup/resultIsColumnVector",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmconnutils.m",
+      "ran": true,
+      "total": 23,
+      "passed": 22,
+      "failed": 1,
+      "skipped": 0,
+      "durationSeconds": 3.3806200000000013,
+      "tests": [
+        {
+          "name": "tSmconnutils/restoreSkipsNoDataInst",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/restoreSkipsEmptyInstNoFnArgs",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/restoreReportsOKForOpenConn",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/restoreEmptyInstWithFnArgsFails",
+          "status": "failed"
+        },
+        {
+          "name": "tSmconnutils/printDoesNotError",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/printShowsFnArgs",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/printShowsOpenStatus",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/printShowsClosedStatus",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/printModernApiShowsOpen",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/printAllConnectionTypes",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillVisaGpib",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillVisaTcpip",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillVisaSerial",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillVisaUsb",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillTcpip",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillSerial",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillVisadev",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillTcpclient",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillSkipsEmptyInst",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillSkipsNonStructData",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillSkipsUnknownType",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillMultipleInstruments",
+          "status": "passed"
+        },
+        {
+          "name": "tSmconnutils/fillVendorFallbackToNi",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmgetSmset.m",
+      "ran": true,
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 2.8866909,
+      "tests": [
+        {
+          "name": "tSmgetSmset/getReturnsCell",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/getCellHasCorrectLength",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/getByIndexMatchesByName",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/setAndGetRoundTrip",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/setNegativeValue",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/setZero",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/multipleChannelsRetainValues",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/setByIndexRoundTrip",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/secondSetOverwritesFirst",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/setCellArrayChannels",
+          "status": "passed"
+        },
+        {
+          "name": "tSmgetSmset/settingOneChannelDoesNotAffectAnother",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmrun1D.m",
+      "ran": true,
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 3.6216828999999997,
+      "tests": [
+        {
+          "name": "tSmrun1D/returnsNonEmptyCell",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/outputShapeMatchesNpoints",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/allValuesAreFinite",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/sweepSQReadI",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/sweepVsdReadI",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/currentIncreasesWithGateVoltage",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/currentIsZeroWhenGateBelowThreshold",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/singlePointScan",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun1D/largerNpointsGivesCorrectShape",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmrun2D.m",
+      "ran": true,
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 3.6627317000000006,
+      "tests": [
+        {
+          "name": "tSmrun2D/returnsNonEmptyCell",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/outputShapeIsOuterByInner",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/allValuesAreFinite",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/outputIsNotAllNaN",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/currentIncreasesAlongInnerAxis",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/currentIncreasesAlongOuterAxis",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/nonSquareScanShape",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/singleOuterPointGivesOneRow",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrun2D/singleInnerPointGivesOneColumn",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmrunBuf.m",
+      "ran": true,
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 4.1602936999999995,
+      "tests": [
+        {
+          "name": "tSmrunBuf/returnsNonEmptyCell",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/outputShapeIsOuterByInner",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/allValuesAreFinite",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/outputIsNotAllNaN",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/configureUpdatesDatadim",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/bufferSizeMatchesInnerNpoints",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/bufferedMatchesPointwiseScan",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/currentIncreasesWithGateVoltage",
+          "status": "passed"
+        },
+        {
+          "name": "tSmrunBuf/nonSquareBufScanShape",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmscanpar.m",
+      "ran": true,
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 0.051143200000000007,
+      "tests": [
+        {
+          "name": "tSmscanpar/centerShiftsMidpoint",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/centerPreservesSpan",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/rangeAdjustsSpan",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/rangePreservesMidpoint",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/npointsUpdated",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/emptyArgsLeaveFieldsUnchanged",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/multiLoopCenterShiftsBothLoops",
+          "status": "passed"
+        },
+        {
+          "name": "tSmscanpar/multiLoopRangeAdjustsBothLoops",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tSmvalidateFilename.m",
+      "ran": true,
+      "total": 36,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 2.551911200000001,
+      "tests": [
+        {
+          "name": "tSmvalidateFilename/smrunRejectsPeriodFilename",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/smrunRejectsAmpersandFilename",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/smrunRejectsSpaceFilename",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/smrunAcceptsCleanFilenameAndRuns",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/acceptsSimpleName",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/acceptsHyphen",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/acceptsWithMatExtension",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/acceptsPathPrefixWithCleanName",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/acceptsEmpty",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsPeriodInName",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsPeriodBeforeMat",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsMultiplePeriods",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsAmpersand",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsAsterisk",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsQuestionMark",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsSpace",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsSingleQuote",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsDoubleQuote",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsAngleBrackets",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsPipe",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsSemicolon",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsHash",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsPercent",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsParentheses",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsBraces",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsBrackets",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsExclamation",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsAtSign",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsComma",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsPlus",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsEquals",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsBacktick",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsTilde",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsCaret",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsDollar",
+          "status": "passed"
+        },
+        {
+          "name": "tSmvalidateFilename/rejectsMultipleForbiddenChars",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "name": "tSmconnutils/restoreEmptyInstWithFnArgsFails",
+      "duration": 1.7465717,
+      "diagnostics": [
+        {
+          "event": "VerificationFailed",
+          "report": "Verification failed in tSmconnutils/restoreEmptyInstWithFnArgsFails.\n    ----------------\n    Test Diagnostic:\n    ----------------\n    Expected creation-failed or recreated message\n    ---------------------\n    Framework Diagnostic:\n    ---------------------\n    verifyTrue failed.\n    --> The value must evaluate to \"true\".\n    \n    Actual Value:\n      logical\n    \n       0\n    ------------------\n    Stack Information:\n    ------------------\n    In D:\\local_temp_file\\special-measure\\tests\\tSmconnutils.m (tSmconnutils.restoreEmptyInstWithFnArgsFails) at 342"
+        }
+      ]
+    }
+  ]
 }

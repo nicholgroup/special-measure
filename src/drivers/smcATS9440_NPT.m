@@ -15,6 +15,20 @@ function [val, rate] = smcATS9440_NPT(ico, val, rate, varargin)
 % 3. Continuous streaming with multiple buffers seems not to be implemented
 % properly as of 6/16/2023.
 % 4. fConfSeq2_NPT must be used to configure scans. 
+% 5. Timeouts. Two optional smdata.inst(ico(1)).data fields, normally set
+% by smasetNptTimeouts before the scan is configured:
+%    trigTimeout [s]  hardware auto-trigger timeout, applied by operation 5.
+%                     It must exceed the arm-to-first-trigger delay plus
+%                     one shot. 0 disables auto-triggering. Unset keeps 10 s.
+%    shotPeriod  [s]  one shot: longest AWG time from one record trigger
+%                     to the next, not multiplied by nloop.
+%                     Operation 4 then sets bufferTimeOut [ms] from
+%                     2*recordsPerBuffer*shotPeriod + 10 s. Unset keeps
+%                     the legacy estimate.
+% Both fields persist in smdata, like data.mask, until smaclearNptTimeouts
+% empties them. A new trigTimeout reaches the card only at the next
+% configure; smrun configures again through scan.configfn. The buffer bound
+% assumes the AWG delivers every requested record, padding included.
 %
 % TODO
 % 1. Fix continuous streaming.
@@ -32,6 +46,9 @@ function [val, rate] = smcATS9440_NPT(ico, val, rate, varargin)
 % smcats9440_NPT: copied from v5, compatible with ADMA_NPT, no pre-trigger
 % auto DMA mode. This driver must be used with fConfSeq2_NPT.
 %
+% 2026-12-02 (AI-assisted edit): trigger timeout read from data.trigTimeout
+% instead of a fixed 10 s; bufferTimeOut sized from data.shotPeriod when set.
+%
  
 
 tstart2=tic;
@@ -39,7 +56,7 @@ global smdata;
 maxbuf=64;
 extrabuf=16;%40;
 extracap=4;
-debug = false;
+debug = 0;
 
 if debug 
     disp(ico);
@@ -140,7 +157,9 @@ switch ico(3)
                                     tstart = tic;
                                 end
                             catch err;
-                                fprintf('\nOn buffer %d/%d, %d total\n',i+1,nrec,length(smdata.inst(ico(1)).data.buffers));
+                                bufferWaitS = smdata.inst(ico(1)).data.bufferTimeOut/1000;
+                                fprintf('\nOn buffer %d/%d, %d total, wait bound %g s\n', i+1, nrec, ...
+                                    length(smdata.inst(ico(1)).data.buffers), bufferWaitS);
                                 if debug
                                     fprintf('buffer %d/%d failed after %d seconds \n',i+1,nrec,toc(tstart));
                                 end
@@ -305,16 +324,17 @@ switch ico(3)
             samplesPerChannel = nsamp;
             buffersPerAcquisition = nrec(min(2,end))+extracap;
             smdata.inst(ico(1)).data.bytesPerBuffer = nsamp*2*nChansToGet;%FIXME %two bytes/samp = 16 bits
+            % Wait bound [ms] for each DMA buffer, recomputed on every arm
+            % (see note 5 in the header and getBufferTimeoutMs below).
+            recordsPerBuffer = nsamp/smdata.inst(ico(1)).data.downsamp;
             smdata.inst(ico(1)).data.bufferTimeOut = ...
-                1000*ceil(3000*nsamp*smdata.inst(ico(1)).data.downsamp/smdata.inst(ico(1)).data.samprate)+500; %timeout in ms   
-            % JHd 2026_01_15, change the pre factor 10 to 1000 to increase
-            % buffer timeout limit.
+                getBufferTimeoutMs(smdata.inst(ico(1)).data, recordsPerBuffer, nsamp);
             %JMN 2021_03_29 different list of arguments for NPT autoDMA
             %daqfn('BeforeAsyncRead',  smdata.inst(ico(1)).data.handle, channelMask, 0, ...
             %    smdata.inst(ico(1)).data.downsamp, nsamp/(smdata.inst(ico(1)).data.downsamp*nrec(1)), nsamp/smdata.inst(ico(1)).data.downsamp, admaFlags); % uses total # records
             %XXC 2023/6/26, corrected the recordsPerBuffer and recordsPerAcquisition numbers as below:
             daqfn('BeforeAsyncRead',  smdata.inst(ico(1)).data.handle, channelMask, 0, ...
-                smdata.inst(ico(1)).data.downsamp, nsamp/(smdata.inst(ico(1)).data.downsamp), nrec(1)*nsamp/smdata.inst(ico(1)).data.downsamp, admaFlags); 
+                smdata.inst(ico(1)).data.downsamp, recordsPerBuffer, nrec(1)*recordsPerBuffer, admaFlags);
             
             %daqfn('BeforeAsyncRead',  smdata.inst(ico(1)).data.handle, channelMask, 0, ...
             %samplesPerChannel, 1, buffersPerAcquisition, admaFlags); % uses total # records
@@ -349,9 +369,17 @@ switch ico(3)
         
         %JMN 2018/10/19 added 10 sec trigger timeout for handling of
         %complicated scans.
-        trigTimeout=10;
-        trigTimeoutTicks=trigTimeout/10e-6;
+        % The timeout [s] now comes from data.trigTimeout (note 5). Each
+        % expiry records one auto-triggered record, so a nonzero value must
+        % exceed the longest shot; 0 makes the card wait for every trigger.
+        [trigTimeout, trigTimeoutTicks] = getTrigTimeout(smdata.inst(ico(1)).data);
         daqfn('SetTriggerTimeOut',smdata.inst(ico(1)).data.handle,trigTimeoutTicks);
+        smdata.inst(ico(1)).data.trigTimeout = trigTimeout;
+        shotPeriod = getShotPeriod(smdata.inst(ico(1)).data);
+        if ~isempty(shotPeriod)
+            fprintf('smcATS9440_NPT: trigger timeout %g s, shot period %g s\n', ...
+                trigTimeout, shotPeriod);
+        end
         
         daqfn('AbortAsyncRead', smdata.inst(ico(1)).data.handle);
         % next line moved to inside if statement below. only needed if
@@ -527,6 +555,87 @@ else
     smdata.inst(ico(1)).data.samprate=rate;
 end
 
+end
+
+function [trigTimeout, trigTimeoutTicks] = getTrigTimeout(data)
+% getTrigTimeout returns the hardware auto-trigger timeout [s] from
+% data.trigTimeout, or the former 10 s when it is unset, and the same time
+% in AlazarSetTriggerTimeOut ticks. The ATS9440 accepts 0 (wait forever) or
+% up to 3600 s in 10 us steps (ATS9440 datasheet v1.4P, Triggering System);
+% smasetNptTimeouts uses the same 3600 s limit.
+legacyTrigTimeout = 60; % unit [s]
+tickSeconds = 10e-6;
+maxTrigTimeout = 3600;
+
+if isfield(data, 'trigTimeout') && ~isempty(data.trigTimeout)
+    trigTimeout = data.trigTimeout;
+else
+    trigTimeout = legacyTrigTimeout;
+end
+
+isValidValue = isnumeric(trigTimeout) && isscalar(trigTimeout) && isreal(trigTimeout) ...
+    && (trigTimeout == 0 || (trigTimeout >= tickSeconds && trigTimeout <= maxTrigTimeout));
+if ~isValidValue
+    error('smcATS9440_NPT:badTrigTimeout', ...
+        'data.trigTimeout must be 0 (no auto-trigger) or between 10 us and %d s.', ...
+        maxTrigTimeout);
+end
+
+% Integer classes would saturate in the tick arithmetic.
+trigTimeout = double(trigTimeout);
+trigTimeoutTicks = ceil(trigTimeout/tickSeconds);
+
+% A shot longer than the timeout lets the card insert auto-triggered
+% records between the real readout triggers.
+shotPeriod = getShotPeriod(data);
+if trigTimeout > 0 && ~isempty(shotPeriod) && trigTimeout <= shotPeriod
+    error('smcATS9440_NPT:trigTimeoutTooShort', ...
+        ['data.trigTimeout (%g s) is not longer than data.shotPeriod (%g s). ' ...
+         'Call smasetNptTimeouts or set data.trigTimeout to 0.'], ...
+        trigTimeout, shotPeriod);
+end
+end
+
+function shotPeriod = getShotPeriod(data)
+% getShotPeriod returns the longest AWG time [s] between two NPT record
+% triggers from data.shotPeriod, or [] when it is unset.
+shotPeriod = [];
+if ~isfield(data, 'shotPeriod') || isempty(data.shotPeriod)
+    return
+end
+
+shotPeriod = data.shotPeriod;
+if ~(isnumeric(shotPeriod) && isscalar(shotPeriod) && isreal(shotPeriod) ...
+        && isfinite(shotPeriod) && shotPeriod > 0)
+    error('smcATS9440_NPT:badShotPeriod', ...
+        'data.shotPeriod must be one positive time in seconds.');
+end
+
+% Integer classes would saturate in the buffer arithmetic.
+shotPeriod = double(shotPeriod);
+end
+
+function timeoutMs = getBufferTimeoutMs(data, recordsPerBuffer, nsamp)
+% getBufferTimeoutMs returns the wait bound [ms] for one DMA buffer. In NPT
+% mode a buffer completes only after recordsPerBuffer triggers (ATS9440
+% user manual, NPT AutoDMA), so the bound follows the shot period when the
+% caller provides one.
+shotMargin = 2;        % headroom on the nominal shot period
+startAllowance = 10;   % [s] AWG start, DMA transfer and host latency
+
+shotPeriod = getShotPeriod(data);
+if isempty(shotPeriod)
+    % Legacy estimate, not tied to the trigger rate. JHd 2026_01_15 raised
+    % its prefactor from 10 to 1000 to allow longer scans.
+    timeoutMs = 1000*ceil(3000*nsamp*data.downsamp/data.samprate) + 500;
+else
+    fillTime = recordsPerBuffer*shotPeriod;
+    timeoutS = shotMargin*fillTime + startAllowance;
+    timeoutMs = 1000*ceil(timeoutS);
+end
+
+% AlazarWaitAsyncBufferComplete takes a U32 count of milliseconds.
+timeoutMs = min(timeoutMs, double(intmax('uint32')));
 end
 
 % function varargout = daqfn_ne(fn, varargin)

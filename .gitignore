@@ -77,5 +77,6 @@ $RECYCLE.BIN/
 *~
 .fuse_hidden*
 .Trash-*
+\docs
 docs/
 CLAUDE.md
